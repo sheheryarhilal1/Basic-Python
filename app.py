@@ -1,105 +1,100 @@
-# -------------------------------
-# Step 1: Libraries Import
-# -------------------------------
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
 
 # -------------------------------
-# Step 2: Data Import
+# Step 1: Create Expanded Dataset
 # -------------------------------
-# Hum CSV file use kar rahe hain
-data = pd.read_csv("sales_data.csv")  # CSV file pehle create ho chuki honi chahiye
+data = pd.DataFrame({
+    "Month": ["January", "February", "March", "April", "May", "June",
+              "July", "August", "September", "October", "November", "December"],
+    "Product_A": [1200, 1500, 1800, 1700, 2100, 2500, 3500, 3000, 2800, 3200, 4000, 4200],
+    "Product_B": [800, 950, 1200, 1100, 1400, 1600, 2100, 2000, 1800, 2200, 2500, 2700]
+})
+
+# Save CSV (optional)
+data.to_csv("expanded_sales_data.csv", index=False)
 
 print("Data Imported Successfully\n")
-print(data.head())  # Pehli 5 rows show karo
+print(data.head())
 
 # -------------------------------
-# Step 3: Data Cleaning
+# Step 2: Data Cleaning
 # -------------------------------
-# Check missing values
-print("\nMissing Values Check:")
-print(data.isnull().sum())
-
-# Agar missing values ho toh fill ya drop karo
 data.dropna(inplace=True)
-
-# Sales column integer mai convert karo
-data['Sales'] = data['Sales'].astype(int)
-
-print("\nData after cleaning:")
-print(data.info())
+data[['Product_A','Product_B']] = data[['Product_A','Product_B']].astype(int)
 
 # -------------------------------
-# Step 4: Data Analysis
+# Step 3: Basic Statistics
 # -------------------------------
-print("\nBasic Statistics:")
-print(data.describe())
+max_A = data['Product_A'].max()
+min_A = data['Product_A'].min()
+avg_A = data['Product_A'].mean()
 
-# Max & Min Sales
-max_sale = data['Sales'].max()
-min_sale = data['Sales'].min()
-avg_sale = data['Sales'].mean()
-
-print(f"\nMaximum Sale: {max_sale}")
-print(f"Minimum Sale: {min_sale}")
-print(f"Average Sale: {avg_sale:.2f}")
+max_B = data['Product_B'].max()
+min_B = data['Product_B'].min()
+avg_B = data['Product_B'].mean()
 
 # -------------------------------
-# Step 5: Data Visualization
+# Step 4: Create Output Folder for Images
 # -------------------------------
-# 5.1 Bar Chart
-plt.figure(figsize=(10,6))
-colors = ['green' if s==max_sale else 'red' if s==min_sale else 'skyblue' for s in data['Sales']]
-bars = plt.bar(data['Month'], data['Sales'], color=colors, edgecolor='black')
+os.makedirs("charts", exist_ok=True)  # Folder 'charts' me images save hongi
 
-# Value labels
-for bar, value in zip(bars, data['Sales']):
-    yval = bar.get_height()
-    plt.text(bar.get_x() + bar.get_width()/2, yval+50, value, ha='center', fontsize=10)
+# -------------------------------
+# 4.1 Side-by-Side Bar Chart
+# -------------------------------
+plt.figure(figsize=(12,6))
+bar_width = 0.35
+index = np.arange(len(data['Month']))
 
-# Average line
-plt.axhline(avg_sale, color='orange', linestyle='--', linewidth=2, label=f'Average Sale: {avg_sale:.0f}')
-plt.title("📊 Monthly Sales Bar Chart")
-plt.xlabel("Month")
+plt.bar(index, data['Product_A'], bar_width, label='Product A', color='skyblue', edgecolor='black')
+plt.bar(index + bar_width, data['Product_B'], bar_width, label='Product B', color='salmon', edgecolor='black')
+
+plt.xticks(index + bar_width/2, data['Month'], rotation=45)
 plt.ylabel("Sales")
-plt.grid(axis='y', linestyle='--', alpha=0.7)
+plt.title("📊 Monthly Sales Comparison (Product A vs B)")
 plt.legend()
 plt.tight_layout()
+plt.savefig("charts/monthly_sales_comparison.png")  # Save image
 plt.show()
 
-# 5.2 Pie Chart
-explode = [0.1 if s==max_sale else 0 for s in data['Sales']]
-plt.figure(figsize=(8,8))
-plt.pie(data['Sales'], labels=data['Month'], autopct="%1.1f%%", startangle=140,
-        explode=explode, shadow=True, colors=sns.color_palette("pastel"), textprops={'fontsize':12})
-plt.title("📈 Sales Percentage by Month")
-plt.tight_layout()
-plt.show()
-
-# 5.3 Line Chart
-plt.figure(figsize=(10,6))
-plt.plot(data['Month'], data['Sales'], marker='o', linestyle='-', color='blue', linewidth=2)
-plt.title("📉 Monthly Sales Trend")
+# -------------------------------
+# 4.2 Line Chart with Both Products
+# -------------------------------
+plt.figure(figsize=(12,6))
+plt.plot(data['Month'], data['Product_A'], marker='o', linestyle='-', color='blue', label='Product A', linewidth=2)
+plt.plot(data['Month'], data['Product_B'], marker='s', linestyle='--', color='red', label='Product B', linewidth=2)
+plt.title("📉 Monthly Sales Trend Comparison")
 plt.xlabel("Month")
 plt.ylabel("Sales")
 plt.grid(True, linestyle='--', alpha=0.5)
-
-# Max & Min annotations
-max_index = data['Sales'].idxmax()
-min_index = data['Sales'].idxmin()
-plt.annotate(f'Max: {max_sale}', xy=(max_index, max_sale), xytext=(max_index, max_sale+200),
-             arrowprops=dict(facecolor='green', shrink=0.05))
-plt.annotate(f'Min: {min_sale}', xy=(min_index, min_sale), xytext=(min_index, min_sale-300),
-             arrowprops=dict(facecolor='red', shrink=0.05))
+plt.legend()
 plt.tight_layout()
+plt.savefig("charts/monthly_sales_trend.png")  # Save image
 plt.show()
 
 # -------------------------------
-# Step 6: Insights / Reporting
+# 4.3 Pie Chart (Total Sales Share)
+# -------------------------------
+total_sales = data[['Product_A','Product_B']].sum()
+plt.figure(figsize=(8,8))
+plt.pie(total_sales, labels=total_sales.index, autopct='%1.1f%%', colors=sns.color_palette("pastel"), startangle=90, shadow=True)
+plt.title("📈 Total Sales Share by Product")
+plt.tight_layout()
+plt.savefig("charts/total_sales_share.png")  # Save image
+plt.show()
+
+# -------------------------------
+# Step 5: Insights
 # -------------------------------
 print("\n📌 Insights:")
-print(f"- Month with Highest Sale: {data.loc[data['Sales'].idxmax(),'Month']}")
-print(f"- Month with Lowest Sale: {data.loc[data['Sales'].idxmin(),'Month']}")
-print(f"- Average Monthly Sale: {avg_sale:.2f}")
+print(f"- Month with Highest Sale (Product A): {data.loc[data['Product_A'].idxmax(),'Month']}")
+print(f"- Month with Lowest Sale (Product A): {data.loc[data['Product_A'].idxmin(),'Month']}")
+print(f"- Month with Highest Sale (Product B): {data.loc[data['Product_B'].idxmax(),'Month']}")
+print(f"- Month with Lowest Sale (Product B): {data.loc[data['Product_B'].idxmin(),'Month']}")
+print(f"- Average Monthly Sale (Product A): {avg_A:.2f}")
+print(f"- Average Monthly Sale (Product B): {avg_B:.2f}")
+
+print("\n✅ All charts saved in 'charts/' folder.")
