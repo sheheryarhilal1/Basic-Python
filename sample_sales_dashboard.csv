@@ -1,0 +1,19 @@
+Month,Product,Region,Sales,Month_Num
+January,Product A,Karachi,1200,1
+January,Product B,Lahore,1500,1
+January,Product C,Islamabad,1100,1
+February,Product A,Karachi,1300,2
+February,Product B,Lahore,1600,2
+February,Product C,Islamabad,1250,2
+March,Product A,Karachi,1400,3
+March,Product B,Lahore,1700,3
+March,Product C,Islamabad,1350,3
+April,Product A,Karachi,1500,4
+April,Product B,Lahore,1800,4
+April,Product C,Islamabad,1450,4
+May,Product A,Karachi,1550,5
+May,Product B,Lahore,2000,5
+May,Product C,Islamabad,1600,5
+June,Product A,Karachi,1650,6
+June,Product B,Lahore,2100,6
+June,Product C,Islamabad,1700,6

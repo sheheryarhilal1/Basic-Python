@@ -4,9 +4,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import os
 
-# -------------------------------
-# Step 1: Create Expanded Dataset
-# -------------------------------
+
 data = pd.DataFrame({
     "Month": ["January", "February", "March", "April", "May", "June",
               "July", "August", "September", "October", "November", "December"],
@@ -15,21 +13,16 @@ data = pd.DataFrame({
     "Sales": [1300, 1600, 1900, 1800, 2000, 2400, 3400, 2900, 2700, 3100, 3900, 4100]
 })
 
-# Save CSV (optional)
 data.to_csv("expanded_sales_data.csv", index=False)
 
 print("Data Imported Successfully\n")
 print(data.head())
 
-# -------------------------------
-# Step 2: Data Cleaning
-# -------------------------------
+
 data.dropna(inplace=True)
 data[['Product_A','Product_B','Sales']] = data[['Product_A','Product_B','Sales']].astype(int)
 
-# -------------------------------
-# Step 3: Basic Statistics
-# -------------------------------
+
 stats = {}
 for col in ['Product_A','Product_B','Sales']:
     stats[col] = {
@@ -43,9 +36,7 @@ for col in ['Product_A','Product_B','Sales']:
 # -------------------------------
 os.makedirs("charts", exist_ok=True)
 
-# -------------------------------
-# 4.1 Side-by-Side Bar Chart (All 3)
-# -------------------------------
+
 plt.figure(figsize=(12,6))
 bar_width = 0.25
 index = np.arange(len(data['Month']))
@@ -62,9 +53,7 @@ plt.tight_layout()
 plt.savefig("charts/monthly_sales_comparison_all.png")
 plt.show()
 
-# -------------------------------
-# 4.2 Line Chart with All 3
-# -------------------------------
+
 plt.figure(figsize=(12,6))
 plt.plot(data['Month'], data['Product_A'], marker='o', linestyle='-', color='blue', label='Product A', linewidth=2)
 plt.plot(data['Month'], data['Product_B'], marker='s', linestyle='--', color='red', label='Product B', linewidth=2)
@@ -78,9 +67,7 @@ plt.tight_layout()
 plt.savefig("charts/monthly_sales_trend_all.png")
 plt.show()
 
-# -------------------------------
-# 4.3 Pie Chart (Total Sales Share)
-# -------------------------------
+
 total_sales = data[['Product_A','Product_B','Sales']].sum()
 plt.figure(figsize=(8,8))
 plt.pie(total_sales, labels=total_sales.index, autopct='%1.1f%%', colors=sns.color_palette("pastel"), startangle=90, shadow=True)
@@ -89,9 +76,7 @@ plt.tight_layout()
 plt.savefig("charts/total_sales_share_all.png")
 plt.show()
 
-# -------------------------------
-# Step 5: Insights
-# -------------------------------
+
 print("\n📌 Insights:")
 for col in ['Product_A','Product_B','Sales']:
     print(f"- Month with Highest Sale ({col}): {data.loc[data[col].idxmax(),'Month']}")
