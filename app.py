@@ -31,9 +31,7 @@ for col in ['Product_A','Product_B','Sales']:
         'avg': data[col].mean()
     }
 
-# -------------------------------
-# Step 4: Create Output Folder for Images
-# -------------------------------
+
 os.makedirs("charts", exist_ok=True)
 
 
@@ -42,8 +40,9 @@ bar_width = 0.25
 index = np.arange(len(data['Month']))
 
 plt.bar(index, data['Product_A'], bar_width, label='Product A', color='skyblue', edgecolor='black')
-plt.bar(index + bar_width, data['Product_B'], bar_width, label='Product B', color='salmon', edgecolor='black')
-plt.bar(index + 2*bar_width, data['Sales'], bar_width, label='Total Sales', color='lightgreen', edgecolor='black')
+plt.bar(index , data['Product_B'], bar_width, label='Product B', color='salmon', edgecolor='black')
+# plt.bar(index + 2*bar_width, data['Sales'], bar_width, label='Total Sales', color='lightgreen', edgecolor='black')
+plt.show
 
 plt.xticks(index + bar_width, data['Month'], rotation=45)
 plt.ylabel("Sales")
